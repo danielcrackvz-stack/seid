@@ -402,6 +402,10 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px 
 .tier strong { font-variant-numeric: tabular-nums; font-weight: 650; }
 .tier.is-on { border: 2px solid var(--brand); padding: calc(0.6rem - 1px) calc(1rem - 1px); background: var(--brand-tint); }
 .tier.is-on strong { color: var(--brand); }
+.tiers--2 { grid-template-columns: 1fr 1fr; }
+.tiers--2 .tier { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.1rem; padding-inline: 0.8rem; }
+.tiers--2 .tier span, .tiers--2 .tier strong { white-space: nowrap; }
+.tiers--2 .tier.is-on { padding-inline: calc(0.8rem - 1px); }
 
 .extras { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .extras summary { cursor: pointer; padding: 0.9rem 1rem; font-weight: 600; list-style: none; display: flex; gap: 0.4rem; align-items: baseline; flex-wrap: wrap; }

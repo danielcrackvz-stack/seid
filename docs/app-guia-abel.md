@@ -23,7 +23,7 @@ La primera vez escriba su nombre y elija un **PIN de 4 dígitos**. Después de i
    - fecha;
    - tiempo estimado;
    - precio y descripción.
-3. En aires, elija el tipo de equipo y la capacidad (9.000 a 30.000 BTU, u «Otra»); anote la marca, el número de serie y el gas refrigerante, y elija el ambiente. Marque los extras realizados (tubería, drenaje, etc.) y escriba el precio acordado: el precio siempre lo pone usted.
+3. En aires, elija el tipo de equipo y la capacidad (9.000 a 60.000 BTU); anote la marca, el número de serie y el gas refrigerante, y elija el ambiente. Cada capacidad muestra su precio 2026 y, al elegirla, el precio se llena solo; los extras (tubería, drenaje, etc.) también se suman solos. El precio acordado siempre se puede cambiar a mano.
 4. Toque **Guardar**. Lo guardado **ya no se modifica**.
 
 ## Imprevistos y notas

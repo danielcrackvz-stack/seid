@@ -39,15 +39,21 @@ export const PRECIOS_INSTALACION = [
   { key: 'i-30-64', label: '30.000 a 64.000 BTU', monto: 1750 }
 ];
 
+/* Precio 2026 por capacidad (cada opción toma el precio del rango al que pertenece). */
+export const PRECIO_BTU = {
+  instalacion: { '9.000 BTU': 840, '12.000 BTU': 840, '18.000 BTU': 1060, '24.000 BTU': 1060, '30.000 BTU': 1750, '36.000 BTU': 1750, '60.000 BTU': 1750 },
+  mantenimiento: { '9.000 BTU': 665, '12.000 BTU': 665, '18.000 BTU': 665, '24.000 BTU': 840, '30.000 BTU': 840, '36.000 BTU': 1060, '60.000 BTU': 1060 }
+};
+
 export const EXTRAS_AIRE = [
-  { key: 'montaje', label: 'Montaje sin mantenimiento' },
-  { key: 'traslado', label: 'Traslado sin mantenimiento' },
-  { key: 'fuga', label: 'Corrección de fuga y reposición de refrigerante' },
-  { key: 'visita', label: 'Visita técnica y diagnóstico' },
-  { key: 'placa', label: 'Reparación de placa' },
-  { key: 'soldadura', label: 'Soldadura en unidad condensadora' },
-  { key: 'tuberia', label: 'Extensión de tubería', porMetro: true },
-  { key: 'drenaje', label: 'Drenaje' }
+  { key: 'montaje', label: 'Montaje sin mantenimiento', monto: 700 },
+  { key: 'traslado', label: 'Traslado sin mantenimiento', monto: 400 },
+  { key: 'fuga', label: 'Corrección de fuga y reposición de refrigerante', monto: 900 },
+  { key: 'visita', label: 'Visita técnica y diagnóstico', monto: 200 },
+  { key: 'placa', label: 'Reparación de placa', monto: 700 },
+  { key: 'soldadura', label: 'Soldadura en unidad condensadora', monto: 600 },
+  { key: 'tuberia', label: 'Extensión de tubería', monto: 200, porMetro: true },
+  { key: 'drenaje', label: 'Drenaje', monto: 150 }
 ];
 
 export const CHECKLIST_AIRE = [
@@ -61,10 +67,10 @@ export const CHECKLIST_AIRE = [
   { key: 'voltaje', label: 'Medición de voltaje' }
 ];
 
-export const TIPOS_EQUIPO = ['Convencional', 'Inverter', 'Split / minisplit', 'Ventana', 'Piso techo', 'Cassette', 'Central'];
+export const TIPOS_EQUIPO = ['Split / minisplit', 'Convencional', 'Inverter', 'Ventana', 'Piso techo', 'Cassette', 'Central'];
 
 /** Capacidad del equipo (sin precio: el precio lo escribe el técnico). */
-export const CAPACIDADES_BTU = ['9.000 BTU', '12.000 BTU', '18.000 BTU', '24.000 BTU', '30.000 BTU'];
+export const CAPACIDADES_BTU = ['9.000 BTU', '12.000 BTU', '18.000 BTU', '24.000 BTU', '30.000 BTU', '36.000 BTU', '60.000 BTU'];
 
 export const GASES_REFRIGERANTES = ['R-410A', 'R-32', 'R-22', 'R-134a'];
 

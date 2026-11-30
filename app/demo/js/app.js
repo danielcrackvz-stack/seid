@@ -334,7 +334,7 @@ function newDraft(servicio, q = {}) {
     for (const [k, opts] of Object.entries(OPCIONES_EQUIPO)) {
       const v = prev.equipo[k] || '';
       if (!v) continue;
-      if (opts.includes(v)) d.equipo[k] = v;
+      if (opts.includes(v) || k === 'capacidad') d.equipo[k] = v; // una capacidad anterior fuera de la lista se conserva tal cual
       else { d.equipo[k] = cat.OTRO; d.otros[k] = v; }
     }
     if (prev.equipo.tipo && !cat.TIPOS_EQUIPO.includes(prev.equipo.tipo)) d.equipo.tipo = '';
@@ -365,15 +365,39 @@ function equipoFinal(d) {
   return e;
 }
 
-/** Extras marcados (sin precio: el precio total lo escribe el técnico). */
+/** Precio 2026 de la capacidad elegida para el servicio (instalación o mantenimiento). */
+function precioCapacidad(servicio, capacidad) {
+  const s = cat.servicio(servicio);
+  return (s.aire && cat.PRECIO_BTU[s.aire]?.[capacidad]) || null;
+}
+
 function extrasLista(d) {
   if (!cat.servicio(d.servicio).aire) return [];
   return cat.EXTRAS_AIRE.filter((ex) => Number(d.extras[ex.key] || 0))
     .map((ex) => (ex.porMetro ? `${ex.label} (${Number(d.extras[ex.key])} m)` : ex.label));
 }
 
-// El precio siempre es manual; se conserva para borradores de versiones anteriores.
-function applyPrice() {}
+function priceLines(d) {
+  const s = cat.servicio(d.servicio);
+  const lines = [];
+  if (!s.aire) return lines;
+  const monto = precioCapacidad(d.servicio, d.equipo.capacidad);
+  if (monto) lines.push({ label: `${s.aire === 'mantenimiento' ? 'Mantenimiento' : 'Instalación'} ${d.equipo.capacidad}`, monto });
+  for (const ex of cat.EXTRAS_AIRE) {
+    const qty = Number(d.extras[ex.key] || 0);
+    if (!qty) continue;
+    lines.push({ label: ex.porMetro ? `${ex.label} (${qty} m)` : ex.label, monto: ex.monto * (ex.porMetro ? qty : 1) });
+  }
+  return lines;
+}
+
+/** Suma la lista de precios en «Precio acordado», salvo que el técnico lo haya escrito a mano. */
+function applyPrice(d) {
+  if (d.precioManual) return;
+  const lines = priceLines(d);
+  if (lines.length) d.precio = String(lines.reduce((a, l) => a + l.monto, 0));
+  else if (cat.servicio(d.servicio).aire) d.precio = '';
+}
 
 function sugerencias(d) {
   const q = (d.nombre || '').trim().toLowerCase();
@@ -423,7 +447,15 @@ function aireFields(d) {
   return `<section class="fsec">
     <h2 class="fsec__title"><span>2</span>Equipo y precio</h2>
     ${chipGroup('tipo', cat.TIPOS_EQUIPO, d, { otro: false, label: 'Tipo de equipo' })}
-    ${chipGroup('capacidad', cat.CAPACIDADES_BTU, d, { label: 'Capacidad', otroLabel: 'Otra', placeholder: 'Ej. 36.000 BTU' })}
+    <p class="label">Capacidad y precio 2026</p>
+    <div class="tiers tiers--2" role="group" aria-label="Capacidad y precio 2026">
+      ${cat.CAPACIDADES_BTU.map((o) => {
+        const on = d.equipo.capacidad === o;
+        const monto = precioCapacidad(d.servicio, o);
+        return `<button type="button" class="tier ${on ? 'is-on' : ''}" aria-pressed="${on}" data-eq="capacidad" data-val="${esc(o)}"><span>${esc(o)}</span>${monto ? `<strong>${esc(fmt.bs(monto))}</strong>` : ''}</button>`;
+      }).join('')}
+    </div>
+    ${d.equipo.capacidad && !cat.CAPACIDADES_BTU.includes(d.equipo.capacidad) ? `<p class="hint">Capacidad del registro anterior: ${esc(d.equipo.capacidad)}. Toque una opción para cambiarla.</p>` : ''}
     <div class="field"><label for="f-marca">Marca <span class="opt">opcional</span></label><input type="text" id="f-marca" data-d="equipo.marca" value="${esc(d.equipo.marca)}"></div>
     <div class="field"><label for="f-serie">Número de serie <span class="opt">opcional</span></label><input type="text" id="f-serie" data-d="equipo.serie" value="${esc(d.equipo.serie || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
     <div class="field"><label for="f-gas">Gas refrigerante <span class="opt">opcional</span></label><input type="text" id="f-gas" data-d="equipo.gas" value="${esc(d.equipo.gas || '')}" autocomplete="off" spellcheck="false" placeholder="Ej. R-410A"></div>
@@ -434,7 +466,7 @@ function aireFields(d) {
         const qty = Number(d.extras[ex.key] || 0);
         if (ex.porMetro) {
           return `<div class="extra ${qty ? 'is-on' : ''}">
-            <span class="extra__label">${esc(ex.label)}<small>por metro</small></span>
+            <span class="extra__label">${esc(ex.label)}<small>${esc(fmt.bs(ex.monto))} por metro</small></span>
             <span class="stepper">
               <button type="button" data-metro="-1" aria-label="Quitar un metro">−</button>
               <output aria-live="polite">${qty} m</output>
@@ -443,7 +475,7 @@ function aireFields(d) {
           </div>`;
         }
         return `<button type="button" class="extra ${qty ? 'is-on' : ''}" aria-pressed="${!!qty}" data-extra="${ex.key}">
-          <span class="extra__label">${esc(ex.label)}</span>
+          <span class="extra__label">${esc(ex.label)}<small>${esc(fmt.bs(ex.monto))}</small></span>
           <span class="tick">${ICO.check}</span>
         </button>`;
       }).join('')}
@@ -476,10 +508,12 @@ function viewForm(servicio, q) {
   d.equipo.serie ??= '';
   d.equipo.gas ??= '';
   if (d.equipo.gas === cat.OTRO) d.equipo.gas = d.otros.gas || '';
+  if (d.equipo.capacidad === cat.OTRO) d.equipo.capacidad = (d.otros.capacidad || '').trim();
   const s = cat.servicio(servicio);
   const esMant = s.aire === 'mantenimiento';
   let n = s.aire ? (esMant ? 4 : 3) : 2;
   const prev = d.seguimientoDe ? rec.registro(d.seguimientoDe) : null;
+  const lines = priceLines(d);
   return screen(`
     <div class="form-head">
       <span class="form-head__icon">${iconoServicio(servicio)}</span>
@@ -500,9 +534,11 @@ function viewForm(servicio, q) {
       </section>
       <section class="fsec">
         <h2 class="fsec__title"><span>${n++}</span>Precio y detalle</h2>
+        ${lines.length ? `<ul class="price-lines">${lines.map((l) => `<li><span>${esc(l.label)}</span><span>${esc(fmt.bs(l.monto))}</span></li>`).join('')}</ul>` : ''}
         <div class="field">
-          <label for="f-precio">Precio acordado <span class="opt">opcional</span></label>
+          <label for="f-precio">Precio acordado <span class="opt">${s.aire ? 'puede cambiarlo' : 'opcional'}</span></label>
           <div class="input-prefix"><span>Bs</span><input type="text" id="f-precio" data-d="precio" value="${esc(d.precio)}" inputmode="decimal" placeholder="0"></div>
+          ${d.precioManual && lines.length ? '<button type="button" class="link small" data-act="precio-auto">Volver al precio de la lista</button>' : ''}
         </div>
         <div class="field">
           <label for="f-desc">${esMant ? 'Observaciones' : 'Descripción del trabajo'}</label>
@@ -583,8 +619,7 @@ async function saveRegistro() {
       fechaInicio: d.fechaInicio,
       tiempoEstimado: te ? { valor: Number(te), unidad: d.teUnidad } : null,
       precio: precio ? Number(precio) : null,
-      precioDetalle: [],
-      extras: extrasLista(d),
+      precioDetalle: priceLines(d),
       descripcion: d.descripcion.trim(),
       estado: d.estado,
       equipo: eq,
@@ -1352,6 +1387,7 @@ async function onClick(e) {
       const k = eqc.getAttribute('data-eq');
       const v = eqc.getAttribute('data-val');
       draft.equipo[k] = draft.equipo[k] === v ? '' : v;
+      if (k === 'capacidad') applyPrice(draft);
       redraw();
       if (draft.equipo[k] === cat.OTRO) document.getElementById(`f-otro-${k}`)?.focus();
       return;
