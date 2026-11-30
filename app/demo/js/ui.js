@@ -52,6 +52,7 @@ export const ICONO_SERVICIO = {
   'instalacion-aire': 'snow',
   'mantenimiento-aire': 'wrench',
   'instalacion-inverter': 'snow',
+  'instalacion-convencional': 'snow',
   'electricidad-industrial': 'bolt',
   'electricidad-domiciliaria': 'bolt',
   'panel-trifasico': 'panel',

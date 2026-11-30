@@ -16,14 +16,14 @@ La primera vez escriba su nombre y elija un **PIN de 4 dígitos**. Después de i
 
 ## Registrar un trabajo
 
-1. Toque el botón azul **+** (Nuevo) y elija el servicio: instalación de aire, mantenimiento, inverter, electricidad, plomería, gas, cámaras, cerco eléctrico, etc.
+1. Toque el botón azul **+** (Nuevo) y elija el servicio: instalación de aire, mantenimiento, inverter, instalación convencional, electricidad, plomería, gas, cámaras, cerco eléctrico, etc.
 2. Complete los datos:
    - cliente y WhatsApp;
    - ubicación;
    - fecha;
    - tiempo estimado;
    - precio y descripción.
-3. En aires, toque el precio de la tabla 2026 y sume los extras (tubería, drenaje, etc.). El total se puede cambiar.
+3. En aires, elija el tipo de equipo, la capacidad (9.000 a 30.000 BTU, u «Otra»), el gas refrigerante y el ambiente, y anote la marca y el número de serie. Escriba el precio acordado; los extras (tubería, drenaje, etc.) se suman solos y el total se puede cambiar.
 4. Toque **Guardar**. Lo guardado **ya no se modifica**.
 
 ## Imprevistos y notas

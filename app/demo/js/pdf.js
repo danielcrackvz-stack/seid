@@ -220,14 +220,19 @@ export async function generarPdf(r, eventos, tot) {
     ['Tiempo real', r.cierre ? fmt.tiempo(r.cierre.tiempoReal) : '—']
   ]);
 
-  if (r.equipo && (r.equipo.tipo || r.equipo.capacidad || r.equipo.marca)) {
+  if (r.equipo && (r.equipo.tipo || r.equipo.capacidad || r.equipo.marca || r.equipo.serie || r.equipo.gas || r.equipo.ubicacion)) {
     p.section('Equipo');
-    p.grid([
+    const filas = [
       ['Tipo', r.equipo.tipo || '—'],
       ['Capacidad', r.equipo.capacidad || '—'],
       ['Marca / modelo', [r.equipo.marca, r.equipo.modelo].filter(Boolean).join(' ') || '—'],
-      ['Ubicación del equipo', r.equipo.ubicacion || '—']
-    ]);
+      ['Ambiente', r.equipo.ubicacion || '—']
+    ];
+    // Campos agregados en la versión 2.1: solo se muestran si el registro los tiene.
+    if (r.equipo.serie || r.equipo.gas) {
+      filas.push(['Número de serie', r.equipo.serie || '—'], ['Gas refrigerante', r.equipo.gas || '—']);
+    }
+    p.grid(filas);
   }
 
   if (r.checklist) {

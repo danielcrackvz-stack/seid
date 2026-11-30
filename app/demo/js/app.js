@@ -321,33 +321,53 @@ function newDraft(servicio, q = {}) {
     precioManual: false,
     descripcion: '',
     estado: s.aire === 'mantenimiento' ? 'en-curso' : 'pendiente',
-    equipo: prev?.equipo ? { ...prev.equipo } : { tipo: '', capacidad: '', marca: '', modelo: '', ubicacion: '' },
-    tier: '',
+    equipo: { tipo: '', capacidad: '', marca: '', modelo: '', ubicacion: '', serie: '', gas: '' },
+    otros: { capacidad: '', gas: '', ubicacion: '' },
     extras: {},
     checklist: {},
     seguimientoDe: prev?.id || ''
   };
   draftDate = '';
-  if (prev?.equipo?.capacidad && s.aire) {
-    const t = tiersFor(d).find((x) => x.label === prev.equipo.capacidad);
-    if (t) d.tier = t.key;
+  // En un seguimiento se repiten los datos del equipo (menos el número de serie si cambió de equipo, que se puede editar).
+  if (prev?.equipo && s.aire) {
+    for (const k of ['tipo', 'marca', 'modelo', 'serie']) d.equipo[k] = prev.equipo[k] || '';
+    for (const [k, opts] of Object.entries(OPCIONES_EQUIPO)) {
+      const v = prev.equipo[k] || '';
+      if (!v) continue;
+      if (opts.includes(v)) d.equipo[k] = v;
+      else { d.equipo[k] = cat.OTRO; d.otros[k] = v; }
+    }
+    if (prev.equipo.tipo && !cat.TIPOS_EQUIPO.includes(prev.equipo.tipo)) d.equipo.tipo = '';
   }
   applyPrice(d);
   return d;
 }
 
-function tiersFor(d) {
-  const s = cat.servicio(d.servicio);
-  if (s.aire === 'mantenimiento') return cat.PRECIOS_MANTENIMIENTO;
-  if (s.aire === 'instalacion') return cat.PRECIOS_INSTALACION;
-  return [];
+/* Grupos de opciones del equipo que admiten «Otro» con texto libre. */
+const OPCIONES_EQUIPO = {
+  capacidad: cat.CAPACIDADES_BTU,
+  gas: cat.GASES_REFRIGERANTES,
+  ubicacion: cat.AMBIENTES
+};
+
+/** Valor final de un campo con opciones: la opción elegida o el texto de «Otro». */
+function valorEquipo(d, k) {
+  const v = d.equipo[k] || '';
+  return v === cat.OTRO ? (d.otros?.[k] || '').trim() : v;
+}
+
+function equipoFinal(d) {
+  const e = { ...d.equipo };
+  for (const k of Object.keys(OPCIONES_EQUIPO)) e[k] = valorEquipo(d, k);
+  e.marca = (e.marca || '').trim();
+  e.modelo = (e.modelo || '').trim();
+  e.serie = (e.serie || '').trim();
+  return e;
 }
 
 function priceLines(d) {
   const s = cat.servicio(d.servicio);
   const lines = [];
-  const t = tiersFor(d).find((x) => x.key === d.tier);
-  if (t) lines.push({ label: `${s.aire === 'mantenimiento' ? 'Mantenimiento' : 'Instalación'} ${t.label}`, monto: t.monto });
   if (s.aire) {
     for (const ex of cat.EXTRAS_AIRE) {
       const qty = Number(d.extras[ex.key] || 0);
@@ -397,24 +417,28 @@ function clienteFields(d) {
   </section>`;
 }
 
+function chipGroup(k, opts, d, { otro = true, label, otroLabel = 'Otro', placeholder = '' } = {}) {
+  const cur = d.equipo[k] || '';
+  return `<p class="label">${label}</p>
+    <div class="chips" role="group" aria-label="${esc(label.replace(/<[^>]+>/g, ''))}">
+      ${opts.map((o) => `<button type="button" class="chip ${cur === o ? 'is-on' : ''}" aria-pressed="${cur === o}" data-eq="${k}" data-val="${esc(o)}">${esc(o)}</button>`).join('')}
+      ${otro ? `<button type="button" class="chip ${cur === cat.OTRO ? 'is-on' : ''}" aria-pressed="${cur === cat.OTRO}" data-eq="${k}" data-val="${cat.OTRO}">${esc(otroLabel)}</button>` : ''}
+    </div>
+    ${otro && cur === cat.OTRO ? `<div class="field"><label class="visually-hidden" for="f-otro-${k}">${esc(otroLabel)}</label><input type="text" id="f-otro-${k}" data-d="otros.${k}" value="${esc(d.otros?.[k] || '')}" placeholder="${esc(placeholder)}"></div>` : ''}`;
+}
+
 function aireFields(d) {
   const s = cat.servicio(d.servicio);
   if (!s.aire) return '';
-  const tiers = tiersFor(d);
   return `<section class="fsec">
     <h2 class="fsec__title"><span>2</span>Equipo y precio</h2>
-    <p class="label">Tipo de equipo</p>
-    <div class="chips">
-      ${cat.TIPOS_EQUIPO.map((t) => `<button type="button" class="chip ${d.equipo.tipo === t ? 'is-on' : ''}" aria-pressed="${d.equipo.tipo === t}" data-eqtipo="${esc(t)}">${esc(t)}</button>`).join('')}
-    </div>
-    <p class="label">Capacidad y precio 2026</p>
-    <div class="tiers">
-      ${tiers.map((t) => `<button type="button" class="tier ${d.tier === t.key ? 'is-on' : ''}" aria-pressed="${d.tier === t.key}" data-tier="${t.key}">
-        <span>${esc(t.label)}</span><strong>${esc(fmt.bs(t.monto))}</strong></button>`).join('')}
-    </div>
+    ${chipGroup('tipo', cat.TIPOS_EQUIPO, d, { otro: false, label: 'Tipo de equipo' })}
+    ${chipGroup('capacidad', cat.CAPACIDADES_BTU, d, { label: 'Capacidad', otroLabel: 'Otra', placeholder: 'Ej. 36.000 BTU' })}
+    ${chipGroup('gas', cat.GASES_REFRIGERANTES, d, { label: 'Gas refrigerante <span class="opt">opcional</span>', placeholder: 'Escriba el gas' })}
+    ${chipGroup('ubicacion', cat.AMBIENTES, d, { label: 'Ambiente <span class="opt">opcional</span>', placeholder: 'Ej. Oficina, cocina…' })}
     <div class="field-row">
       <div class="field"><label for="f-marca">Marca <span class="opt">opcional</span></label><input type="text" id="f-marca" data-d="equipo.marca" value="${esc(d.equipo.marca)}"></div>
-      <div class="field"><label for="f-equbi">Ambiente <span class="opt">opcional</span></label><input type="text" id="f-equbi" data-d="equipo.ubicacion" value="${esc(d.equipo.ubicacion)}" placeholder="Sala, dormitorio…"></div>
+      <div class="field"><label for="f-serie">Número de serie <span class="opt">opcional</span></label><input type="text" id="f-serie" data-d="equipo.serie" value="${esc(d.equipo.serie || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
     </div>
     <details class="extras" ${Object.values(d.extras).some(Boolean) ? 'open' : ''}>
       <summary>Agregar extras <span class="opt">fuga, tubería, drenaje…</span></summary>
@@ -459,6 +483,10 @@ function viewForm(servicio, q) {
     || (q.cliente && draft.clienteId !== q.cliente);
   if (needNew) { draft = newDraft(servicio, q); saveDraft(); }
   const d = draft;
+  // Borradores de versiones anteriores
+  d.otros ||= { capacidad: '', gas: '', ubicacion: '' };
+  d.equipo.serie ??= '';
+  d.equipo.gas ??= '';
   const s = cat.servicio(servicio);
   const esMant = s.aire === 'mantenimiento';
   let n = s.aire ? (esMant ? 4 : 3) : 2;
@@ -486,7 +514,7 @@ function viewForm(servicio, q) {
         <h2 class="fsec__title"><span>${n++}</span>Precio y detalle</h2>
         ${lines.length ? `<ul class="price-lines">${lines.map((l) => `<li><span>${esc(l.label)}</span><span>${esc(fmt.bs(l.monto))}</span></li>`).join('')}</ul>` : ''}
         <div class="field">
-          <label for="f-precio">Precio acordado <span class="opt">${s.aire ? 'puede cambiarlo' : 'opcional'}</span></label>
+          <label for="f-precio">Precio acordado <span class="opt">${lines.length ? 'puede cambiarlo' : 'opcional'}</span></label>
           <div class="input-prefix"><span>Bs</span><input type="text" id="f-precio" data-d="precio" value="${esc(d.precio)}" inputmode="decimal" placeholder="0"></div>
           ${d.precioManual && lines.length ? '<button type="button" class="link small" data-act="precio-auto">Volver al precio de la lista</button>' : ''}
         </div>
@@ -548,10 +576,11 @@ async function saveRegistro() {
   if (precio && (Number.isNaN(Number(precio)) || Number(precio) < 0)) errors.push(['f-precio', 'Escriba solo el número, por ejemplo 840.']);
   showErrors(errors);
   if (errors.length) return;
-  const tier = tiersFor(d).find((t) => t.key === d.tier);
+  const eq = s.aire ? equipoFinal(d) : null;
   const resumen = `<dl class="summary">
     <dt>Cliente</dt><dd>${esc(d.nombre)}${tel ? ` · ${esc(fmt.telefono(rec.normPhone(tel)))}` : ''}</dd>
-    <dt>Servicio</dt><dd>${esc(s.label)}${tier ? ` · ${esc(tier.label)}` : ''}</dd>
+    <dt>Servicio</dt><dd>${esc(s.label)}${eq?.capacidad ? ` · ${esc(eq.capacidad)}` : ''}</dd>
+    ${eq && (eq.tipo || eq.serie || eq.gas) ? `<dt>Equipo</dt><dd>${esc([eq.tipo, eq.gas, eq.serie ? `N.º de serie ${eq.serie}` : ''].filter(Boolean).join(' · '))}</dd>` : ''}
     <dt>Inicio</dt><dd>${esc(fmt.fecha(d.fechaInicio))}${te ? ` · ${esc(fmt.tiempo({ valor: te, unidad: d.teUnidad }))}` : ''}</dd>
     <dt>Precio</dt><dd>${precio ? esc(fmt.bs(Number(precio))) : 'Sin precio'}</dd>
     <dt>Estado</dt><dd>${esc(cat.estadoLabel(d.estado))}</dd>
@@ -570,7 +599,7 @@ async function saveRegistro() {
       precioDetalle: priceLines(d),
       descripcion: d.descripcion.trim(),
       estado: d.estado,
-      equipo: s.aire ? { ...d.equipo, capacidad: tier ? tier.label : d.equipo.capacidad } : null,
+      equipo: eq,
       checklist: s.aire === 'mantenimiento' ? { ...d.checklist } : null,
       seguimientoDe: d.seguimientoDe || null
     });
@@ -657,7 +686,10 @@ function viewRegistro(id) {
         ${kv('Tiempo estimado', r.tiempoEstimado ? esc(fmt.tiempo(r.tiempoEstimado)) : '')}
         ${r.cierre ? kv('Cierre', esc(fmt.fecha(r.cierre.fechaFin, { dia: true }))) : ''}
         ${r.cierre ? kv('Tiempo real', esc(fmt.tiempo(r.cierre.tiempoReal))) : ''}
-        ${r.equipo ? kv('Equipo', esc([r.equipo.tipo, r.equipo.capacidad, r.equipo.marca, r.equipo.ubicacion].filter(Boolean).join(' · ') || '—')) : ''}
+        ${r.equipo ? kv('Equipo', esc([r.equipo.tipo, r.equipo.capacidad, r.equipo.marca, r.equipo.modelo].filter(Boolean).join(' · ') || '—')) : ''}
+        ${r.equipo?.ubicacion ? kv('Ambiente', esc(r.equipo.ubicacion)) : ''}
+        ${r.equipo?.gas ? kv('Gas refrigerante', esc(r.equipo.gas)) : ''}
+        ${r.equipo?.serie ? kv('N.º de serie', esc(r.equipo.serie)) : ''}
         ${kv(r.tipo === 'mantenimiento' ? 'Observaciones' : 'Descripción', esc(r.descripcion))}
         ${r.proximoMantenimiento ? kv('Próximo mantenimiento', esc(fmt.fecha(r.proximoMantenimiento))) : ''}
       </dl>
@@ -871,7 +903,7 @@ function filtrar() {
     if (hf.desde && r.fechaInicio < hf.desde) return false;
     if (hf.hasta && r.fechaInicio > hf.hasta) return false;
     if (q) {
-      const blob = `${r.cliente?.nombre} ${r.cliente?.telefono} ${r.servicioLabel} ${r.numero} ${r.ubicacion} ${r.descripcion}`.toLowerCase();
+      const blob = `${r.cliente?.nombre} ${r.cliente?.telefono} ${r.servicioLabel} ${r.numero} ${r.ubicacion} ${r.descripcion} ${r.equipo?.serie || ''} ${r.equipo?.marca || ''} ${r.equipo?.capacidad || ''}`.toLowerCase();
       if (!blob.includes(q)) return false;
     }
     return true;
@@ -1326,8 +1358,15 @@ async function onClick(e) {
     }
     const eqt = t.closest('[data-eqtipo]');
     if (eqt) { const v = eqt.getAttribute('data-eqtipo'); draft.equipo.tipo = draft.equipo.tipo === v ? '' : v; redraw(); return; }
-    const tier = t.closest('[data-tier]');
-    if (tier) { const v = tier.getAttribute('data-tier'); draft.tier = draft.tier === v ? '' : v; applyPrice(draft); redraw(); return; }
+    const eqc = t.closest('[data-eq]');
+    if (eqc) {
+      const k = eqc.getAttribute('data-eq');
+      const v = eqc.getAttribute('data-val');
+      draft.equipo[k] = draft.equipo[k] === v ? '' : v;
+      redraw();
+      if (draft.equipo[k] === cat.OTRO) document.getElementById(`f-otro-${k}`)?.focus();
+      return;
+    }
     const ex = t.closest('[data-extra]');
     if (ex) { const k = ex.getAttribute('data-extra'); draft.extras[k] = draft.extras[k] ? 0 : 1; applyPrice(draft); redraw(); return; }
     const metro = t.closest('[data-metro]');

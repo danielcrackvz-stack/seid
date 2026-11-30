@@ -4,6 +4,7 @@ export const SERVICIOS = [
   { key: 'instalacion-aire', label: 'Instalación de aire acondicionado', corto: 'Instalación de aire', grupo: 'Climatización', aire: 'instalacion' },
   { key: 'mantenimiento-aire', label: 'Mantenimiento de aire', corto: 'Mantenimiento de aire', grupo: 'Climatización', aire: 'mantenimiento' },
   { key: 'instalacion-inverter', label: 'Instalación inverter', corto: 'Instalación inverter', grupo: 'Climatización', aire: 'instalacion' },
+  { key: 'instalacion-convencional', label: 'Instalación convencional', corto: 'Instalación convencional', grupo: 'Climatización', aire: 'instalacion' },
   { key: 'electricidad-industrial', label: 'Electricidad industrial', corto: 'Electricidad industrial', grupo: 'Electricidad' },
   { key: 'electricidad-domiciliaria', label: 'Electricidad domiciliaria', corto: 'Electricidad domiciliaria', grupo: 'Electricidad' },
   { key: 'panel-trifasico', label: 'Panel trifásico', corto: 'Panel trifásico', grupo: 'Electricidad' },
@@ -60,7 +61,17 @@ export const CHECKLIST_AIRE = [
   { key: 'voltaje', label: 'Medición de voltaje' }
 ];
 
-export const TIPOS_EQUIPO = ['Split / minisplit', 'Inverter', 'Ventana', 'Piso techo', 'Cassette', 'Central'];
+export const TIPOS_EQUIPO = ['Split / minisplit', 'Inverter', 'Ventana', 'Piso techo', 'Cassette', 'Central', 'Convencional'];
+
+/** Capacidad del equipo (sin precio: el precio lo escribe el técnico). */
+export const CAPACIDADES_BTU = ['9.000 BTU', '12.000 BTU', '18.000 BTU', '24.000 BTU', '30.000 BTU'];
+
+export const GASES_REFRIGERANTES = ['R-410A', 'R-32', 'R-22', 'R-134a'];
+
+export const AMBIENTES = ['Sala', 'Dormitorio', 'Living'];
+
+/** Valor interno de la opción «Otro» en los grupos de opciones del equipo. */
+export const OTRO = '__otro';
 
 export const ESTADOS = [
   { key: 'pendiente', label: 'Pendiente' },
