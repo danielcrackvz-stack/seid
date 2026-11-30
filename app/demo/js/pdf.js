@@ -225,13 +225,14 @@ export async function generarPdf(r, eventos, tot) {
     const filas = [
       ['Tipo', r.equipo.tipo || '—'],
       ['Capacidad', r.equipo.capacidad || '—'],
-      ['Marca / modelo', [r.equipo.marca, r.equipo.modelo].filter(Boolean).join(' ') || '—'],
-      ['Ambiente', r.equipo.ubicacion || '—']
+      ['Marca / modelo', [r.equipo.marca, r.equipo.modelo].filter(Boolean).join(' ') || '—']
     ];
     // Campos agregados en la versión 2.1: solo se muestran si el registro los tiene.
     if (r.equipo.serie || r.equipo.gas) {
       filas.push(['Número de serie', r.equipo.serie || '—'], ['Gas refrigerante', r.equipo.gas || '—']);
     }
+    filas.push(['Ambiente', r.equipo.ubicacion || '—']);
+    if (r.extras?.length) filas.push(['Extras', r.extras.join(', ')]);
     p.grid(filas);
   }
 

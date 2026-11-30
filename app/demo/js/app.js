@@ -330,7 +330,7 @@ function newDraft(servicio, q = {}) {
   draftDate = '';
   // En un seguimiento se repiten los datos del equipo (menos el número de serie si cambió de equipo, que se puede editar).
   if (prev?.equipo && s.aire) {
-    for (const k of ['tipo', 'marca', 'modelo', 'serie']) d.equipo[k] = prev.equipo[k] || '';
+    for (const k of ['tipo', 'marca', 'modelo', 'serie', 'gas']) d.equipo[k] = prev.equipo[k] || '';
     for (const [k, opts] of Object.entries(OPCIONES_EQUIPO)) {
       const v = prev.equipo[k] || '';
       if (!v) continue;
@@ -346,7 +346,6 @@ function newDraft(servicio, q = {}) {
 /* Grupos de opciones del equipo que admiten «Otro» con texto libre. */
 const OPCIONES_EQUIPO = {
   capacidad: cat.CAPACIDADES_BTU,
-  gas: cat.GASES_REFRIGERANTES,
   ubicacion: cat.AMBIENTES
 };
 
@@ -362,28 +361,19 @@ function equipoFinal(d) {
   e.marca = (e.marca || '').trim();
   e.modelo = (e.modelo || '').trim();
   e.serie = (e.serie || '').trim();
+  e.gas = (e.gas || '').trim();
   return e;
 }
 
-function priceLines(d) {
-  const s = cat.servicio(d.servicio);
-  const lines = [];
-  if (s.aire) {
-    for (const ex of cat.EXTRAS_AIRE) {
-      const qty = Number(d.extras[ex.key] || 0);
-      if (!qty) continue;
-      lines.push({ label: ex.porMetro ? `${ex.label} (${qty} m)` : ex.label, monto: ex.monto * (ex.porMetro ? qty : 1) });
-    }
-  }
-  return lines;
+/** Extras marcados (sin precio: el precio total lo escribe el técnico). */
+function extrasLista(d) {
+  if (!cat.servicio(d.servicio).aire) return [];
+  return cat.EXTRAS_AIRE.filter((ex) => Number(d.extras[ex.key] || 0))
+    .map((ex) => (ex.porMetro ? `${ex.label} (${Number(d.extras[ex.key])} m)` : ex.label));
 }
 
-function applyPrice(d) {
-  if (d.precioManual) return;
-  const lines = priceLines(d);
-  if (lines.length) d.precio = String(lines.reduce((a, l) => a + l.monto, 0));
-  else if (cat.servicio(d.servicio).aire) d.precio = '';
-}
+// El precio siempre es manual; se conserva para borradores de versiones anteriores.
+function applyPrice() {}
 
 function sugerencias(d) {
   const q = (d.nombre || '').trim().toLowerCase();
@@ -434,19 +424,17 @@ function aireFields(d) {
     <h2 class="fsec__title"><span>2</span>Equipo y precio</h2>
     ${chipGroup('tipo', cat.TIPOS_EQUIPO, d, { otro: false, label: 'Tipo de equipo' })}
     ${chipGroup('capacidad', cat.CAPACIDADES_BTU, d, { label: 'Capacidad', otroLabel: 'Otra', placeholder: 'Ej. 36.000 BTU' })}
-    ${chipGroup('gas', cat.GASES_REFRIGERANTES, d, { label: 'Gas refrigerante <span class="opt">opcional</span>', placeholder: 'Escriba el gas' })}
+    <div class="field"><label for="f-marca">Marca <span class="opt">opcional</span></label><input type="text" id="f-marca" data-d="equipo.marca" value="${esc(d.equipo.marca)}"></div>
+    <div class="field"><label for="f-serie">Número de serie <span class="opt">opcional</span></label><input type="text" id="f-serie" data-d="equipo.serie" value="${esc(d.equipo.serie || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label for="f-gas">Gas refrigerante <span class="opt">opcional</span></label><input type="text" id="f-gas" data-d="equipo.gas" value="${esc(d.equipo.gas || '')}" autocomplete="off" spellcheck="false" placeholder="Ej. R-410A"></div>
     ${chipGroup('ubicacion', cat.AMBIENTES, d, { label: 'Ambiente <span class="opt">opcional</span>', placeholder: 'Ej. Oficina, cocina…' })}
-    <div class="field-row">
-      <div class="field"><label for="f-marca">Marca <span class="opt">opcional</span></label><input type="text" id="f-marca" data-d="equipo.marca" value="${esc(d.equipo.marca)}"></div>
-      <div class="field"><label for="f-serie">Número de serie <span class="opt">opcional</span></label><input type="text" id="f-serie" data-d="equipo.serie" value="${esc(d.equipo.serie || '')}" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
-    </div>
     <details class="extras" ${Object.values(d.extras).some(Boolean) ? 'open' : ''}>
       <summary>Agregar extras <span class="opt">fuga, tubería, drenaje…</span></summary>
       ${cat.EXTRAS_AIRE.map((ex) => {
         const qty = Number(d.extras[ex.key] || 0);
         if (ex.porMetro) {
           return `<div class="extra ${qty ? 'is-on' : ''}">
-            <span class="extra__label">${esc(ex.label)}<small>${esc(fmt.bs(ex.monto))} por metro</small></span>
+            <span class="extra__label">${esc(ex.label)}<small>por metro</small></span>
             <span class="stepper">
               <button type="button" data-metro="-1" aria-label="Quitar un metro">−</button>
               <output aria-live="polite">${qty} m</output>
@@ -455,7 +443,7 @@ function aireFields(d) {
           </div>`;
         }
         return `<button type="button" class="extra ${qty ? 'is-on' : ''}" aria-pressed="${!!qty}" data-extra="${ex.key}">
-          <span class="extra__label">${esc(ex.label)}<small>${esc(fmt.bs(ex.monto))}</small></span>
+          <span class="extra__label">${esc(ex.label)}</span>
           <span class="tick">${ICO.check}</span>
         </button>`;
       }).join('')}
@@ -487,11 +475,11 @@ function viewForm(servicio, q) {
   d.otros ||= { capacidad: '', gas: '', ubicacion: '' };
   d.equipo.serie ??= '';
   d.equipo.gas ??= '';
+  if (d.equipo.gas === cat.OTRO) d.equipo.gas = d.otros.gas || '';
   const s = cat.servicio(servicio);
   const esMant = s.aire === 'mantenimiento';
   let n = s.aire ? (esMant ? 4 : 3) : 2;
   const prev = d.seguimientoDe ? rec.registro(d.seguimientoDe) : null;
-  const lines = priceLines(d);
   return screen(`
     <div class="form-head">
       <span class="form-head__icon">${iconoServicio(servicio)}</span>
@@ -512,11 +500,9 @@ function viewForm(servicio, q) {
       </section>
       <section class="fsec">
         <h2 class="fsec__title"><span>${n++}</span>Precio y detalle</h2>
-        ${lines.length ? `<ul class="price-lines">${lines.map((l) => `<li><span>${esc(l.label)}</span><span>${esc(fmt.bs(l.monto))}</span></li>`).join('')}</ul>` : ''}
         <div class="field">
-          <label for="f-precio">Precio acordado <span class="opt">${lines.length ? 'puede cambiarlo' : 'opcional'}</span></label>
+          <label for="f-precio">Precio acordado <span class="opt">opcional</span></label>
           <div class="input-prefix"><span>Bs</span><input type="text" id="f-precio" data-d="precio" value="${esc(d.precio)}" inputmode="decimal" placeholder="0"></div>
-          ${d.precioManual && lines.length ? '<button type="button" class="link small" data-act="precio-auto">Volver al precio de la lista</button>' : ''}
         </div>
         <div class="field">
           <label for="f-desc">${esMant ? 'Observaciones' : 'Descripción del trabajo'}</label>
@@ -580,7 +566,8 @@ async function saveRegistro() {
   const resumen = `<dl class="summary">
     <dt>Cliente</dt><dd>${esc(d.nombre)}${tel ? ` · ${esc(fmt.telefono(rec.normPhone(tel)))}` : ''}</dd>
     <dt>Servicio</dt><dd>${esc(s.label)}${eq?.capacidad ? ` · ${esc(eq.capacidad)}` : ''}</dd>
-    ${eq && (eq.tipo || eq.serie || eq.gas) ? `<dt>Equipo</dt><dd>${esc([eq.tipo, eq.gas, eq.serie ? `N.º de serie ${eq.serie}` : ''].filter(Boolean).join(' · '))}</dd>` : ''}
+    ${eq && (eq.tipo || eq.marca || eq.serie || eq.gas || eq.ubicacion) ? `<dt>Equipo</dt><dd>${esc([eq.tipo, eq.marca, eq.serie ? `N.º de serie ${eq.serie}` : '', eq.gas, eq.ubicacion].filter(Boolean).join(' · '))}</dd>` : ''}
+    ${extrasLista(d).length ? `<dt>Extras</dt><dd>${esc(extrasLista(d).join(' · '))}</dd>` : ''}
     <dt>Inicio</dt><dd>${esc(fmt.fecha(d.fechaInicio))}${te ? ` · ${esc(fmt.tiempo({ valor: te, unidad: d.teUnidad }))}` : ''}</dd>
     <dt>Precio</dt><dd>${precio ? esc(fmt.bs(Number(precio))) : 'Sin precio'}</dd>
     <dt>Estado</dt><dd>${esc(cat.estadoLabel(d.estado))}</dd>
@@ -596,7 +583,8 @@ async function saveRegistro() {
       fechaInicio: d.fechaInicio,
       tiempoEstimado: te ? { valor: Number(te), unidad: d.teUnidad } : null,
       precio: precio ? Number(precio) : null,
-      precioDetalle: priceLines(d),
+      precioDetalle: [],
+      extras: extrasLista(d),
       descripcion: d.descripcion.trim(),
       estado: d.estado,
       equipo: eq,
@@ -687,9 +675,10 @@ function viewRegistro(id) {
         ${r.cierre ? kv('Cierre', esc(fmt.fecha(r.cierre.fechaFin, { dia: true }))) : ''}
         ${r.cierre ? kv('Tiempo real', esc(fmt.tiempo(r.cierre.tiempoReal))) : ''}
         ${r.equipo ? kv('Equipo', esc([r.equipo.tipo, r.equipo.capacidad, r.equipo.marca, r.equipo.modelo].filter(Boolean).join(' · ') || '—')) : ''}
-        ${r.equipo?.ubicacion ? kv('Ambiente', esc(r.equipo.ubicacion)) : ''}
-        ${r.equipo?.gas ? kv('Gas refrigerante', esc(r.equipo.gas)) : ''}
         ${r.equipo?.serie ? kv('N.º de serie', esc(r.equipo.serie)) : ''}
+        ${r.equipo?.gas ? kv('Gas refrigerante', esc(r.equipo.gas)) : ''}
+        ${r.equipo?.ubicacion ? kv('Ambiente', esc(r.equipo.ubicacion)) : ''}
+        ${r.extras?.length ? kv('Extras', esc(r.extras.join(' · '))) : ''}
         ${kv(r.tipo === 'mantenimiento' ? 'Observaciones' : 'Descripción', esc(r.descripcion))}
         ${r.proximoMantenimiento ? kv('Próximo mantenimiento', esc(fmt.fecha(r.proximoMantenimiento))) : ''}
       </dl>

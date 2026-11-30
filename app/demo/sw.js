@@ -1,6 +1,6 @@
 /* Service worker de SEID: funciona sin internet, avisos de mantenimiento
  * y apertura del registro al tocar una notificación. */
-const VERSION = 'seid-app-v2.1.0';
+const VERSION = 'seid-app-v2.1.1';
 const ASSETS = [
   './',
   './index.html',

@@ -3,8 +3,8 @@
 export const SERVICIOS = [
   { key: 'instalacion-aire', label: 'Instalación de aire acondicionado', corto: 'Instalación de aire', grupo: 'Climatización', aire: 'instalacion' },
   { key: 'mantenimiento-aire', label: 'Mantenimiento de aire', corto: 'Mantenimiento de aire', grupo: 'Climatización', aire: 'mantenimiento' },
-  { key: 'instalacion-inverter', label: 'Instalación inverter', corto: 'Instalación inverter', grupo: 'Climatización', aire: 'instalacion' },
   { key: 'instalacion-convencional', label: 'Instalación convencional', corto: 'Instalación convencional', grupo: 'Climatización', aire: 'instalacion' },
+  { key: 'instalacion-inverter', label: 'Instalación inverter', corto: 'Instalación inverter', grupo: 'Climatización', aire: 'instalacion' },
   { key: 'electricidad-industrial', label: 'Electricidad industrial', corto: 'Electricidad industrial', grupo: 'Electricidad' },
   { key: 'electricidad-domiciliaria', label: 'Electricidad domiciliaria', corto: 'Electricidad domiciliaria', grupo: 'Electricidad' },
   { key: 'panel-trifasico', label: 'Panel trifásico', corto: 'Panel trifásico', grupo: 'Electricidad' },
@@ -40,14 +40,14 @@ export const PRECIOS_INSTALACION = [
 ];
 
 export const EXTRAS_AIRE = [
-  { key: 'montaje', label: 'Montaje sin mantenimiento', monto: 700 },
-  { key: 'traslado', label: 'Traslado sin mantenimiento', monto: 400 },
-  { key: 'fuga', label: 'Corrección de fuga y reposición de refrigerante', monto: 900 },
-  { key: 'visita', label: 'Visita técnica y diagnóstico', monto: 200 },
-  { key: 'placa', label: 'Reparación de placa', monto: 700 },
-  { key: 'soldadura', label: 'Soldadura en unidad condensadora', monto: 600 },
-  { key: 'tuberia', label: 'Extensión de tubería', monto: 200, porMetro: true },
-  { key: 'drenaje', label: 'Drenaje', monto: 150 }
+  { key: 'montaje', label: 'Montaje sin mantenimiento' },
+  { key: 'traslado', label: 'Traslado sin mantenimiento' },
+  { key: 'fuga', label: 'Corrección de fuga y reposición de refrigerante' },
+  { key: 'visita', label: 'Visita técnica y diagnóstico' },
+  { key: 'placa', label: 'Reparación de placa' },
+  { key: 'soldadura', label: 'Soldadura en unidad condensadora' },
+  { key: 'tuberia', label: 'Extensión de tubería', porMetro: true },
+  { key: 'drenaje', label: 'Drenaje' }
 ];
 
 export const CHECKLIST_AIRE = [
@@ -61,7 +61,7 @@ export const CHECKLIST_AIRE = [
   { key: 'voltaje', label: 'Medición de voltaje' }
 ];
 
-export const TIPOS_EQUIPO = ['Split / minisplit', 'Inverter', 'Ventana', 'Piso techo', 'Cassette', 'Central', 'Convencional'];
+export const TIPOS_EQUIPO = ['Convencional', 'Inverter', 'Split / minisplit', 'Ventana', 'Piso techo', 'Cassette', 'Central'];
 
 /** Capacidad del equipo (sin precio: el precio lo escribe el técnico). */
 export const CAPACIDADES_BTU = ['9.000 BTU', '12.000 BTU', '18.000 BTU', '24.000 BTU', '30.000 BTU'];

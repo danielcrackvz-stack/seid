@@ -140,6 +140,7 @@ export function armarRegistro(input, c, numero) {
       tiempoEstimado: input.tiempoEstimado && input.tiempoEstimado.valor ? input.tiempoEstimado : null,
       precio: input.precio === '' || input.precio == null || Number.isNaN(Number(input.precio)) ? null : Number(input.precio),
       precioDetalle: input.precioDetalle || [],
+      extras: input.extras?.length ? input.extras : undefined,
       descripcion: input.descripcion || '',
       equipo: input.equipo || null,
       checklist: input.checklist || null,
