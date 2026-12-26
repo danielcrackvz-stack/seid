@@ -675,6 +675,7 @@ a:hover { color: var(--blue-ink); }
 .ac-prices__grid {
   display: grid;
   gap: 1.75rem;
+  align-items: start;
 }
 @media (min-width: 800px) {
   .ac-prices__grid { grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
