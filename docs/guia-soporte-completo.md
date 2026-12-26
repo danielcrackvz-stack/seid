@@ -14,7 +14,7 @@
 1. Resumen del proyecto
 2. Contenido de la carpeta SEID y del repositorio
 3. Arquitectura técnica, URLs e identificadores
-4. Catálogo y precios 2026 (versión 2.1.2)
+4. Catálogo y precios 2026 (versión 2.1.3)
 5. Guía de mantenimiento y soporte
 6. APK Android
 7. Dominio propio seid.com.bo
@@ -220,7 +220,7 @@ Se quedaron **solo en la carpeta local** del escritorio (no están en GitHub):
 | `app/demo/sw.js` | Service worker: caché sin internet y avisos |
 | `app/demo/css/styles.css` | Estilos |
 
-**Caché sin internet y versiones.** El service worker guarda todos los archivos de la app en una caché llamada con `VERSION` (hoy `seid-app-v2.1.2`) y los sirve desde ahí, aunque no haya internet. Cuando cambia `VERSION`, borra la caché anterior y descarga la nueva. Por eso, **en cada cambio de la app hay que subir la versión en dos lugares**:
+**Caché sin internet y versiones.** El service worker guarda todos los archivos de la app en una caché llamada con `VERSION` (hoy `seid-app-v2.1.3`) y los sirve desde ahí, aunque no haya internet. Cuando cambia `VERSION`, borra la caché anterior y descarga la nueva. Por eso, **en cada cambio de la app hay que subir la versión en dos lugares**:
 
 - `app/demo/sw.js` → `const VERSION = 'seid-app-vX.Y.Z';`
 - `app/demo/js/config.js` → `export const APP_VERSION = 'X.Y.Z';`
@@ -243,7 +243,7 @@ Si no se sube, los teléfonos pueden seguir mostrando la versión anterior.
 
 ---
 
-## 4. Catálogo y precios 2026 (versión 2.1.2)
+## 4. Catálogo y precios 2026 (versión 2.1.3)
 
 Todo esto está en `app/demo/js/catalog.js`.
 
@@ -279,7 +279,7 @@ Capacidades: 9.000, 12.000, 18.000, 24.000, 30.000, 36.000 y 60.000 BTU (sin opc
 | --- | ---: | ---: |
 | 9.000 BTU | Bs 840 | Bs 665 |
 | 12.000 BTU | Bs 840 | Bs 665 |
-| 18.000 BTU | Bs 1.060 | Bs 665 |
+| 18.000 BTU | Bs 1.060 | Bs 780 |
 | 24.000 BTU | Bs 1.060 | Bs 840 |
 | 30.000 BTU | Bs 1.750 | Bs 840 |
 | 36.000 BTU | Bs 1.750 | Bs 1.060 |
@@ -355,7 +355,7 @@ Si el precio también aparece en la landing, búsquelo en `landing/index.html` y
 
 ### 5.5 Publicar cambios de la web y la app
 
-1. Suba la versión en `app/demo/sw.js` y `app/demo/js/config.js` (por ejemplo de 2.1.2 a 2.1.3), si cambió la app.
+1. Suba la versión en `app/demo/sw.js` y `app/demo/js/config.js` (por ejemplo de 2.1.3 a 2.1.4), si cambió la app.
 2. Revise en el navegador que todo se ve bien.
 3. Publique:
 
@@ -468,7 +468,7 @@ Cuando el dominio esté activo:
 
 | Tema | Estado |
 | --- | --- |
-| App 2.1.2 | Publicada y funcionando |
+| App 2.1.3 | Publicada y funcionando |
 | API | En línea (`/health` responde `ok`) |
 | APK 2.0.4 | Falta confirmar que abre bien en el celular de Abel |
 | Precios de mantenimiento | Falta que Abel revise la columna de mantenimiento (36.000 y 60.000 BTU = Bs 1.060) |

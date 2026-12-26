@@ -28,7 +28,8 @@ export function generaRecordatorio(key) {
 }
 
 export const PRECIOS_MANTENIMIENTO = [
-  { key: 'm-9-18', label: '9.000 a 18.000 BTU', monto: 665 },
+  { key: 'm-9-12', label: '9.000 a 12.000 BTU', monto: 665 },
+  { key: 'm-18', label: '18.000 BTU', monto: 780 },
   { key: 'm-24-30', label: '24.000 a 30.000 BTU', monto: 840 },
   { key: 'm-36-60', label: '36.000 a 60.000 BTU', monto: 1060 }
 ];
@@ -42,7 +43,7 @@ export const PRECIOS_INSTALACION = [
 /* Precio 2026 por capacidad (cada opción toma el precio del rango al que pertenece). */
 export const PRECIO_BTU = {
   instalacion: { '9.000 BTU': 840, '12.000 BTU': 840, '18.000 BTU': 1060, '24.000 BTU': 1060, '30.000 BTU': 1750, '36.000 BTU': 1750, '60.000 BTU': 1750 },
-  mantenimiento: { '9.000 BTU': 665, '12.000 BTU': 665, '18.000 BTU': 665, '24.000 BTU': 840, '30.000 BTU': 840, '36.000 BTU': 1060, '60.000 BTU': 1060 }
+  mantenimiento: { '9.000 BTU': 665, '12.000 BTU': 665, '18.000 BTU': 780, '24.000 BTU': 840, '30.000 BTU': 840, '36.000 BTU': 1060, '60.000 BTU': 1060 }
 };
 
 export const EXTRAS_AIRE = [
