@@ -12,8 +12,7 @@ En la web pública solo se muestran estos precios de aire. El resto de los servi
 
 | Capacidad | Precio |
 | --- | ---: |
-| 9.000 a 12.000 BTU | Bs 665 |
-| 18.000 BTU | Bs 780 |
+| 9.000 a 18.000 BTU | Bs 665 |
 | 24.000 a 30.000 BTU | Bs 840 |
 | 36.000 a 60.000 BTU | Bs 1.060 |
 
@@ -40,3 +39,6 @@ En la web pública solo se muestran estos precios de aire. El resto de los servi
 | Extensión de tubería | Bs 200 por metro |
 | Drenaje | Bs 150 |
 
+## Pendiente de confirmación (no publicado)
+
+En una lista anterior aparecía una línea de «Mantenimiento Bs 780». No se publicó en el sitio porque entra en conflicto con la tabla de mantenimiento por BTU. Queda a la espera de confirmación de Daniel o de Abel antes de usarla en el agente de WhatsApp.
